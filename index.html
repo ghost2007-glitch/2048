@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1120" />
+    <meta name="description" content="2048 puzzle game — slide tiles, merge matching numbers, and reach the 2048 tile." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>2048 — Puzzle Game</title>
+  </head>
+  <body>
+    <div id="app">
+
+      <!-- ═══════════════════════════════════════ HOME SCREEN ═══════════════════════════════════════ -->
+      <main id="screen-home" class="screen active" aria-label="Home Screen">
+        <div class="home-bg-decoration" aria-hidden="true">
+          <div class="deco-tile deco-tile-1">2</div>
+          <div class="deco-tile deco-tile-2">4</div>
+          <div class="deco-tile deco-tile-3">8</div>
+          <div class="deco-tile deco-tile-4">16</div>
+          <div class="deco-tile deco-tile-5">32</div>
+          <div class="deco-tile deco-tile-6">64</div>
+          <div class="deco-tile deco-tile-7">128</div>
+          <div class="deco-tile deco-tile-8">256</div>
+        </div>
+
+        <section class="home-content">
+          <div class="home-badge-row" aria-hidden="true">
+            <span class="mini-tile mt-2">2</span>
+            <span class="mini-tile mt-0">0</span>
+            <span class="mini-tile mt-4">4</span>
+            <span class="mini-tile mt-8">8</span>
+          </div>
+
+          <header class="home-header">
+            <h1 class="home-title">2048</h1>
+            <p class="home-tagline">Slide tiles. Merge matching numbers. Reach <strong>2048</strong>.</p>
+          </header>
+
+          <div class="home-stats-grid">
+            <div class="stat-panel">
+              <span class="stat-label">BEST SCORE</span>
+              <span class="stat-value" id="home-best-score">0</span>
+            </div>
+            <div class="stat-panel">
+              <span class="stat-label">HIGHEST TILE</span>
+              <span class="stat-value stat-value-secondary" id="home-best-tile">—</span>
+            </div>
+          </div>
+
+          <div class="home-actions">
+            <button type="button" class="btn-primary-cta hidden" id="btn-resume">
+              <span>Resume Game</span>
+              <span class="cta-sub" id="resume-score-hint"></span>
+            </button>
+            <button type="button" class="btn-play" id="btn-play">
+              <span id="btn-play-label">Play Now</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6,4 20,12 6,20" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="home-how-to">
+            <h2>How to Play</h2>
+            <div class="how-to-steps">
+              <div class="how-step">
+                <span class="step-badge">1</span>
+                <p>Use <strong>Arrow Keys</strong>, <strong>WASD</strong>, or <strong>Swipe</strong> to move all tiles.</p>
+              </div>
+              <div class="how-step">
+                <span class="step-badge">2</span>
+                <p>Matching numbers collide and merge into their double.</p>
+              </div>
+              <div class="how-step">
+                <span class="step-badge">3</span>
+                <p>Reach the <strong>2048</strong> tile to win, or keep pushing for <strong>4096+</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ═══════════════════════════════════════ GAME SCREEN ═══════════════════════════════════════ -->
+      <main id="screen-game" class="screen" aria-label="Game Board">
+        <div class="game-shell">
+          <header class="game-header">
+            <div class="game-brand">
+              <div class="game-logo-tile">2048</div>
+              <span class="game-subtitle">CLASSIC 4×4</span>
+            </div>
+
+            <div class="score-area">
+              <div class="score-card" id="score-card-current">
+                <span class="score-label">SCORE</span>
+                <span class="score-value" id="current-score">0</span>
+                <div id="score-add-popup" class="score-add-popup" aria-live="off"></div>
+              </div>
+              <div class="score-card" id="score-card-best">
+                <span class="score-label">BEST</span>
+                <span class="score-value" id="best-score">0</span>
+              </div>
+              <div class="score-card score-card-compact">
+                <span class="score-label">MOVES</span>
+                <span class="score-value score-value-neutral" id="move-count">0</span>
+              </div>
+            </div>
+          </header>
+
+          <nav class="game-toolbar" aria-label="Game Controls">
+            <button type="button" class="btn-tool" id="btn-home" title="Home" aria-label="Go Home">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+              <span>Home</span>
+            </button>
+
+            <button type="button" class="btn-tool" id="btn-undo" title="Undo Move (Z)" aria-label="Undo Move" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7v6h6" />
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+              </svg>
+              <span>Undo</span>
+              <span class="tool-badge" id="undo-count">0</span>
+            </button>
+
+            <button type="button" class="btn-tool" id="btn-sound" title="Toggle Sound" aria-label="Toggle Sound" aria-pressed="true">
+              <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+              <svg id="icon-sound-off" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+              <span id="sound-label">Sound</span>
+            </button>
+
+            <button type="button" class="btn-tool btn-tool-accent" id="btn-new-game" title="New Game (R)" aria-label="New Game">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 .49-5.05" />
+              </svg>
+              <span>Restart</span>
+            </button>
+          </nav>
+
+          <!-- Grid container -->
+          <div class="grid-wrapper" id="grid-wrapper">
+            <div class="grid-board" role="application" aria-label="2048 4 by 4 puzzle board">
+              <div class="grid-background" aria-hidden="true">
+                <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+                <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+                <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+                <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+              </div>
+              <div class="grid-tiles" id="grid-tiles"></div>
+            </div>
+          </div>
+
+          <footer class="game-footer">
+            <span class="game-hint">Swipe, drag, or use Arrow Keys / WASD</span>
+            <span class="game-status-pill" id="game-status-pill" aria-live="polite">Max tile: 2</span>
+          </footer>
+        </div>
+      </main>
+
+      <!-- ═══════════════════════════════════════ OVERLAY (Game Over / Win) ═══════════════════════════ -->
+      <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+        <div class="overlay-backdrop"></div>
+        <div class="overlay-card">
+          <div class="overlay-badge hidden" id="overlay-new-best">NEW BEST SCORE</div>
+          <div class="overlay-icon" id="overlay-icon">🏆</div>
+          <h2 class="overlay-title" id="overlay-title">You Win!</h2>
+          <p class="overlay-msg" id="overlay-msg">Amazing! You reached 2048!</p>
+          <div class="overlay-stats">
+            <div class="overlay-stat">
+              <span class="overlay-score-label">SCORE</span>
+              <span class="overlay-score-value" id="overlay-score-value">0</span>
+            </div>
+            <div class="overlay-stat">
+              <span class="overlay-score-label">BEST TILE</span>
+              <span class="overlay-stat-num" id="overlay-tile-value">2048</span>
+            </div>
+            <div class="overlay-stat">
+              <span class="overlay-score-label">MOVES</span>
+              <span class="overlay-stat-num" id="overlay-moves-value">0</span>
+            </div>
+          </div>
+          <div class="overlay-buttons">
+            <button type="button" class="btn-overlay-secondary" id="btn-continue">Keep Playing</button>
+            <button type="button" class="btn-overlay-primary" id="btn-try-again">Play Again</button>
+            <button type="button" class="btn-overlay-ghost" id="btn-overlay-home">Back to Home</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
